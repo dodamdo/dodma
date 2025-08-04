@@ -1,6 +1,0 @@
-<mvc:View controllerName="bix.master.wg.controller.Wg"
-    displayBlock="true"
-    xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Text text="개발 진행중" />
-</mvc:View>
