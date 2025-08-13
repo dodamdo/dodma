@@ -1,14 +1,12 @@
 sap.ui.define([
-    "sap/ui/core/Fragment",
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "bix/common/library/control/Modules",
     "sap/m/MessageToast",
     "sap/ui/core/ComponentContainer",
-    "sap/ui/core/EventBus"
 ],
     function (
-        Fragment, Controller, JSONModel, Modules, MessageToast, ComponentContainer, EventBus
+        Controller, JSONModel, Modules, MessageToast, ComponentContainer
     ) {
         "use strict";
 
@@ -16,7 +14,6 @@ sap.ui.define([
 
         return Controller.extend("bix.ai.report.controller.ReportCreate", {
             _aWidgetList: [],
-            _oEventBus: EventBus.getInstance(),
             _oComponent: [],
             onInit: function () {
                 const myRoute = this.getOwnerComponent().getRouter().getRoute("RouteReportCreate");
@@ -28,72 +25,36 @@ sap.ui.define([
             onMyRoutePatternMatched: async function (oEvent) {
                 // 필드 초기화
                 await this._onClear();
+                
+                let oSwipe = this.byId("navCon");
+                oSwipe.removeAllPages();
 
-                this.addSlide();
                 this._aWidgetList = [];
-
-                // let oWorkPageBuilderData = {
-                //     visualizations: {
-                //         nodes: []
-                //     },
-                //     workPage: {
-                //         // id: "standard-workpage",
-                //         contents: {
-                //             descriptor: {
-                //                 value: {
-                //                     title: "",
-                //                     description: ""
-                //                 },
-                //                 schemaVersion: "3.2.0"
-                //             },
-                //             rows: [
-                //             ]
-                //         },
-                //         usedVisualizations: { nodes: [] }
-                //     }
-                // };
-
                 MenuSeq = null;
-                this.getView().setModel(new JSONModel({}), "publishModel");
 
+                this.getView().setModel(new JSONModel({}), "publishModel");
                 this.getView().setModel(new JSONModel({ edit: false }), "uiModel");
 
                 let oModel = this.getOwnerComponent().getModel("publish");   // getModel() 의 파라미터는 모델명
+
                 let sWidgetPath = `/get_all_card_list`;  // 함수 명과 함수에 들어가는 파라미터
                 const oWidgetBinding = oModel.bindContext(sWidgetPath);
                 let oWidgetRequest = await oWidgetBinding.requestObject();
-                this._setHome(oWidgetRequest.value, []);
+
+                await this._setHome(oWidgetRequest.value, []);
+
+                this.addWBPPage();
             },
 
             onMyRoutePatternMatchedEdit: async function (oEvent) {
                 // 필드 초기화
                 await this._onClear();
 
+                let oSwipe = this.byId("navCon");
+                oSwipe.removeAllPages();
 
-                // this.addSlide();
                 this._setUiModel();
-
                 this._aWidgetList = [];
-                // WorkPageBuilderData = {
-                //     visualizations: {
-                //         nodes: []
-                //     },
-                //     workPage: {
-                //         // id: "standard-workpage",
-                //         contents: {
-                //             descriptor: {
-                //                 value: {
-                //                     title: "Home",
-                //                     description: ""
-                //                 },
-                //                 schemaVersion: "3.2.0"
-                //             },
-                //             rows: [
-                //             ]
-                //         },
-                //         usedVisualizations: { nodes: [] }
-                //     }
-                // };
 
                 MenuSeq = oEvent.getParameter('arguments').seq;
 
@@ -105,8 +66,8 @@ sap.ui.define([
                 let aDashBoardRequestContexts = await oDashBoardBinding.requestObject();
                 this.getView().setModel(new JSONModel(aDashBoardRequestContexts), "publishModel");
 
-                let sWidgetPath = `/get_all_card_list`;  // 함수 명과 함수에 들어가는 파라미터
 
+                let sWidgetPath = `/get_all_card_list`;  // 함수 명과 함수에 들어가는 파라미터
                 const oWidgetBinding = oPublishModel.bindContext(sWidgetPath);
                 let oWidgetRequest = await oWidgetBinding.requestObject();
 
@@ -115,9 +76,8 @@ sap.ui.define([
                 let oContentRequest = await oContentBinding.requestObject();
 
                 this._setHome(oWidgetRequest.value, oContentRequest.value);
-                // if (sap.ui.getCore().byId(this.byId('workpagesBuilder').mAggregations.content.mAssociations.component + '---workPageBuilder--workPage')) {
-                //     sap.ui.getCore().byId(this.byId('workpagesBuilder').mAggregations.content.mAssociations.component + '---workPageBuilder--workPage').setBreakpoint('st-lp-4')
-                // }
+
+
             },
 
             _setUiModel: function () {
@@ -134,47 +94,62 @@ sap.ui.define([
             onSave: async function () {
                 let oModel = this.getOwnerComponent().getModel("ai");
                 if (this.getView().getModel("uiModel").getProperty("/edit")) {
+                    let oPublishData = this.getView().getModel("publishModel").getData();
+                    if (!oPublishData.name) {
+                        MessageToast.show("제목을 입력해주세요.")
+                        return;
+                    }
                     Modules.messageBoxConfirm("information", "저장하시겠습니까?",
                         "게시물 저장").then(async (bCheck) => {
                             if (bCheck) {
-                                let oPublishData = this.getView().getModel("publishModel").getData();
-                                let oTarget = [], oContent = [];
-                                let oData = this.oComponent.getPageData();
-                                let oRows = oData.workPage.contents.rows;
-                                for (let i = 0; i < oRows.length; i++) {
-                                    let oTemp = {
-                                        title: oRows[i].descriptor.value.title,
-                                        dashboard_ID: MenuSeq,
-                                        ui_seq: i,
-                                        Child: []
-                                    }
-                                    oContent.push(oTemp);
-                                    for (let j = 0; j < oRows[i].columns.length; j++) {
-                                        let oTemp2 = {
-                                            ui_seq: j,
-                                            column_width: oRows[i].columns[j].descriptor.value.columnWidth,
+                                // let oSwipe = this.byId("navCon");
+                                // oSwipe.removeAllPages();
+                                let oContent = [];
+                                let aNavConPages = this.byId("navCon").getPages()
+                                for (let i = 0; i < aNavConPages.length; i++) {
+                                    let pageNum = i + 1;
+                                    let oComponent = aNavConPages[i].getComponentInstance();
+                                    let oData = oComponent.getPageData();
+                                    let oRows = oData.workPage.contents.rows;
+                                    for (let i = 0; i < oRows.length; i++) {
+                                        let oTemp = {
+                                            title: oRows[i].descriptor.value.title,
+                                            dashboard_ID: MenuSeq,
+                                            ui_seq: i,
+                                            page: pageNum,
                                             Child: []
                                         }
-                                        oTemp.Child.push(oTemp2);
-                                        for (let k = 0; k < oRows[i].columns[j].cells.length; k++) {
-                                            let oTemp3 = {
-                                                ui_seq: k,
+                                        oContent.push(oTemp);
+                                        for (let j = 0; j < oRows[i].columns.length; j++) {
+                                            let oTemp2 = {
+                                                page: pageNum,
+                                                ui_seq: j,
+                                                column_width: oRows[i].columns[j].descriptor.value.columnWidth,
                                                 Child: []
                                             }
-                                            oTemp2.Child.push(oTemp3);
-                                            for (let z = 0; z < oRows[i].columns[j].cells[k].widgets.length; z++) {
-                                                let oTemp4 = {
-                                                    title: "",
-                                                    sub_title: "",
-                                                    ui_seq: z,
-                                                    widget_id: oRows[i].columns[j].cells[k].widgets[z].visualization.id,
+                                            oTemp.Child.push(oTemp2);
+                                            for (let k = 0; k < oRows[i].columns[j].cells.length; k++) {
+                                                let oTemp3 = {
+                                                    page: pageNum,
+                                                    ui_seq: k,
+                                                    Child: []
                                                 }
-                                                oTemp3.Child.push(oTemp4);
+                                                oTemp2.Child.push(oTemp3);
+                                                for (let z = 0; z < oRows[i].columns[j].cells[k].widgets.length; z++) {
+                                                    let oTemp4 = {
+                                                        page: pageNum,
+                                                        title: "",
+                                                        sub_title: "",
+                                                        ui_seq: z,
+                                                        widget_id: oRows[i].columns[j].cells[k].widgets[z].visualization.id,
+                                                    }
+                                                    oTemp3.Child.push(oTemp4);
+                                                }
                                             }
                                         }
                                     }
-                                }
 
+                                }
                                 let oBinding = oModel.bindContext(`/report_dashboard('${MenuSeq}')`, undefined, undefined, undefined, {
                                     $$updateGroupId: "UpdateDashBoard"
                                 });
@@ -194,8 +169,11 @@ sap.ui.define([
                                 }
                                 oModel.submitBatch("UpdateContent").then(async () => {
                                     this.getOwnerComponent().getModel("ai").refresh();
-                                    Modules.MessageToastCUDMsg("U");
-                                    this.getOwnerComponent().getRouter().navTo('PublishManagementDetail', { seq: MenuSeq });
+                                    this.getOwnerComponent().getModel("publish").refresh();
+                                    MessageToast.show("메뉴가 수정되었습니다.")
+                                    let oSwipe = this.byId("navCon");
+                                    // oSwipe.removeAllPages();
+                                    this.getOwnerComponent().getRouter().navTo('ReportDetail', { seq: MenuSeq });
                                 })
                             }
                         })
@@ -215,7 +193,7 @@ sap.ui.define([
                         .then(async (bCheck) => {
                             if (bCheck) {
                                 let oContent = [];
-                                let aCarouselPages = this.byId("containerSwipe").getPages()
+                                let aCarouselPages = this.byId("navCon").getPages()
                                 for (let i = 0; i < aCarouselPages.length; i++) {
                                     let pageNum = i + 1;
                                     let oComponent = aCarouselPages[i].getComponentInstance();
@@ -304,9 +282,8 @@ sap.ui.define([
                 });
             },
 
-            addSlide: function () {
-                let oSwipe = this.byId("containerSwipe");
-                let slideIndex = oSwipe.getPages().length;
+            addWBPPage: function () {
+                let oSwipe = this.byId("navCon");
                 let oComponent = new ComponentContainer({
                     name: "bix.common.library.home.library.ushell.components.workPageBuilder",
                     width: "100%",
@@ -317,13 +294,69 @@ sap.ui.define([
                 })
                 oSwipe.addPage(oComponent);
 
-                setTimeout(() => {
-                    oSwipe.next();
-                }, 0.1)
+                //마지막 장으로 이동
+                let iIndex = oSwipe.getPages().length - 1
+                oSwipe.to(oSwipe.getPages()[iIndex].getId(), "baseSlide")
+                this._buttonSetting(iIndex);
+            },
+
+            // 앞장으로 가기 뒷장으로 가기 버튼 
+            navTo: function (oEvent, sType) {
+                // 컨테이너 가져오기
+                let oSwipe = this.byId("navCon");
+
+                // 현재 페이지 id
+                let sCurrentPage = oSwipe.getCurrentPage().getId()
+
+                // 전체 페이지
+                let aPages = this.byId("navCon").getPages()
+
+                // 현재 페이지의 index 확인
+                let iIndex
+                for (let i = 0; i < aPages.length; i++) {
+                    if (aPages[i].getId() === sCurrentPage) iIndex = i;
+                }
+
+                // type에 따라 index 변화
+                if (sType === 'left') {
+                    iIndex--
+                } else {
+                    iIndex++
+                }
+
+                // 페이지 이동
+                oSwipe.to(oSwipe.getPages()[iIndex].getId())
+
+                // 현재 페이지의 위치에 따라 앞으로 뒤로 버튼의 visible 처리                
+                this._buttonSetting(iIndex);
+
+            },
+
+            _buttonSetting: async function (iIndex) {
+                // 전체 페이지
+                let aPages = this.byId("navCon").getPages()
+                let oBeforeButton = this.byId("before")
+                let oAfterButton = this.byId("after")
+
+                // 기본 버튼 setting
+                oBeforeButton.setVisible(true)
+                oAfterButton.setVisible(true)
+
+                // 첫째 페이지
+                if (iIndex === 0) {
+                    oBeforeButton.setVisible(false)
+                    if (aPages.length > 1) {
+                        oAfterButton.setVisible(true)
+                    } else {
+                        oAfterButton.setVisible(false)
+                    }
+                } else if (iIndex === aPages.length - 1) {// 마지막 페이지
+                    oAfterButton.setVisible(false)
+                }
             },
 
             workPageBuilderComponentCreated: async function (oEvent) {
-                let oSwipe = this.byId("containerSwipe");
+                let oSwipe = this.byId("navCon");
                 let slideIndex = oSwipe.getPages().length;
 
                 let oWorkPageBuilderData = {
@@ -331,7 +364,6 @@ sap.ui.define([
                         nodes: []
                     },
                     workPage: {
-                        // id: "standard-workpage",
                         contents: {
                             descriptor: {
                                 value: {
@@ -388,7 +420,6 @@ sap.ui.define([
 
                 oCreatedComponent.attachEvent("visualizationFilterApplied", fnGetVisualizations, this);
                 oCreatedComponent.setPageData(oWorkPageBuilderData);
-                this._oEventBus.publish("create", "refresh");
             },
 
             _setHome: async function (aWidgetData, content) {
@@ -412,60 +443,140 @@ sap.ui.define([
                 })
             },
 
-            _contentSetting: function (data) {
-                if (data.length === 0) {
-                    WorkPageBuilderData.workPage.contents.rows = [];
+            _contentSetting: function (aContentData) {
+                // 데이터가 없을 때
+                if (aContentData.length === 0) {
+                    aContentData = [];
                 }
+                let oSwipe = this.byId("navCon");
 
-                for (let i = 0; i < data.length; i++) {
-                    let oTemp = {
-                        descriptor: {
-                            schemaVersion: "3.2.0",
-                            value: { title: data[i].title }
+                //페이지별로 데이터 sort
+                const mPages = aContentData.reduce((acc, cur) => {
+                    const pageNum = cur.page || 1;;
+                    (acc[pageNum] ||= []).push(cur);
+                    return acc;
+                }, {});
+
+
+                Object.keys(mPages).sort((a, b) => a - b).forEach((pageNo) => {
+                    const aRows = mPages[pageNo];
+                    // aContentData.forEach((oContent) => {
+                    let oCreatedComponent = new ComponentContainer({
+                        name: "bix.common.library.home.library.ushell.components.workPageBuilder",
+                        width: "100%",
+                        height: "100%",
+                        manifest: false,
+                        async: true,
+                    })
+
+                    let oWorkPageBuilderData = {
+                        visualizations: {
+                            nodes: []
                         },
-                        columns: []
-                    }
-                    WorkPageBuilderData.workPage.contents.rows.push(oTemp)
-                    for (let j = 0; j < data[i].children.length; j++) {
-                        let oTemp2 = {
+                        workPage: {
+                            // id: "standard-workpage",
+                            contents: {
+                                descriptor: {
+                                    value: {
+                                        title: "Home",
+                                        description: ""
+                                    },
+                                    schemaVersion: "3.2.0"
+                                },
+                                rows: []
+                            },
+                            usedVisualizations: { nodes: [] }
+                        }
+                    };
+
+                    // 위젯 목록 추가
+                    let Visualizations = JSON.parse(this._aWidgetList);
+                    Visualizations.forEach(viz => {
+                        oWorkPageBuilderData.visualizations.nodes.push(JSON.parse(viz.src));
+                        oWorkPageBuilderData.workPage.usedVisualizations.nodes.push(JSON.parse(viz.src));
+                    });
+                    aRows.forEach((oRow) => {
+                        let oNewRow = {
+                            id: oRow.ID,
                             descriptor: {
                                 schemaVersion: "3.2.0",
-                                value: { columnWidth: data[i].children[j].column_width }
+                                value: { title: oRow.title }
                             },
-                            cells: []
+                            columns: []
                         }
-                        WorkPageBuilderData.workPage.contents.rows[i].columns.push(oTemp2);
-
-                        for (let k = 0; k < data[i].children[j].children.length; k++) {
-                            let oTemp3 = {
-                                widgets: []
+                        oRow.children.forEach((oColumn) => {
+                            let oNewColumn = {
+                                id: oRow.ID,
+                                descriptor: {
+                                    schemaVersion: "3.2.0",
+                                    value: { columnWidth: oColumn.column_width }
+                                },
+                                cells: []
                             }
-                            WorkPageBuilderData.workPage.contents.rows[i].columns[j].cells.push(oTemp3)
-                            for (let z = 0; z < data[i].children[j].children[k].children.length; z++) {
-                                let oTemp3 = {
-                                    visualization: { id: data[i].children[j].children[k].children[z].widget_id }
+                            oColumn.children.forEach((oCell) => {
+                                let oNewCell = {
+                                    widgets: []
                                 }
-                                WorkPageBuilderData.workPage.contents.rows[i].columns[j].cells[k].widgets.push(oTemp3)
-                            }
-                        }
-                    }
-                }
-            },
+                                oCell.children.forEach((oWidget => {
+                                    let oNewWidget = {
+                                        visualization: { id: oWidget.widget_id }
+                                    }
+                                    oNewCell.widgets.push(oNewWidget);
+                                }))
+                                oNewColumn.cells.push(oNewCell);
+                            });
 
-            onFieldCheck: function (oEvent) {
-                Modules.fieldCheck(oEvent.getSource());
+                            oNewRow.columns.push(oNewColumn);
+                        });
+                        oWorkPageBuilderData.workPage.contents.rows.push(oNewRow);
+                    });
+
+                    // 생성된 후의 이벤트 실행
+                    oCreatedComponent.attachComponentCreated((oEvent) => {
+
+                        let oComponent = oEvent.getParameter("component");
+                        oComponent.setShowPageTitle(false);
+                        oComponent.setNavigationDisabled(true);
+
+                        let fnGetVisualizations = (oEvent) => {
+                            let iSkip = oEvent.getParameter("pagination").skip;
+                            let iTop = oEvent.getParameter("pagination").top;
+                            let aTypes = oEvent.getParameter("types") || [];
+                            let sSearchTerm = oEvent.getParameter("search");
+                            let aVisualizations = oWorkPageBuilderData.visualizations.nodes;
+                            if (aTypes.length > 0) {
+                                aVisualizations = aVisualizations.filter(function (oViz) {
+                                    return aTypes.indexOf(oViz.type) > -1;
+                                });
+                            }
+                            if (sSearchTerm) {
+                                aVisualizations = aVisualizations.filter(function (oViz) {
+                                    return oViz.descriptor.value["sap.app"].title.indexOf(sSearchTerm) > -1;
+                                });
+                            }
+                            // Fake server call time
+                            setTimeout(() => {
+                                oComponent.setVisualizationData({
+                                    visualizations: {
+                                        totalCount: aVisualizations.length,
+                                        nodes: aVisualizations.slice(iSkip, iSkip + iTop)
+                                    }
+                                });
+                            }, 0);
+                        }
+                        oComponent.attachEvent("visualizationFilterApplied", fnGetVisualizations, this);
+                        oComponent.setPageData(oWorkPageBuilderData);
+                        oComponent.setEditMode(true);
+                    })
+
+                    oSwipe.addPage(oCreatedComponent);
+                });
             },
 
             onNavBack: function () {
-                // Modules.getSalesThis().onBusyIndicatorShow();
-                // let sTarget = this.byId('publishType').getSelectedKey()
-                let oSwipe = this.byId("containerSwipe");
-                oSwipe.destroyPages();
+                let oSwipe = this.byId("navCon");
+                oSwipe.removeAllPages();
                 this.getOwnerComponent().getRouter().navTo('ReportList');
-            },
-            onNotInput: function (oEvent) {
-                let sIn = oEvent.getSource().getValue();
-                oEvent.getSource().setValue(sIn.slice(0, -1));
             },
 
             /**
