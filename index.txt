@@ -1,0 +1,4 @@
+https://port5000-workspaces-ws-lqvjm.ap12.applicationstudio.cloud.sap/odata/v2/cm/interface_manage_view?$filter=(ver%20eq%20%27%27%27P20250701%27%27%27%20or%20ver%20eq%20null)&$expand=detail%28%24filter%3d%28ver%20eq%20%27P20250701%27%29%20or%20%28ver%20eq%20null%29%29
+
+
+https://port5000-workspaces-ws-lqvjm.ap12.applicationstudio.cloud.sap/odata/v2/cm/interface_manage_view?$expand=detail($filter=(ver%20eq%20%27P20250701%27)%20or%20(ver%20eq%20null))&$filter=(ver%20eq%20%27P20250701%27)%20or%20(ver%20eq%20null)
