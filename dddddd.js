@@ -19,6 +19,20 @@ sap.ui.define([
      * @typedef {sap.m.HBox} HBox
      */
     return Controller.extend("bix.master.batch.controller.Main", {
+
+        // Constants for button texts to improve maintainability
+        _BUTTON_TEXTS: {
+            CLOSING_PERFORM: (month) => `${month}월 마감 수행`,
+            CLOSING_COMPLETED: (month) => `${month}월 마감 완료`,
+            CLOSING_IN_PROGRESS: "마감 진행 중",
+            CLOSING_CONFIRM: (month) => `${month}월 마감 확정`
+        },
+        
+        // Constants for tags to avoid magic strings
+        _TAGS: {
+            CURRENT: "C",
+            PENDING: "P"
+        },
         /**
          * 초기 메소드
          */
