@@ -40,6 +40,86 @@ sap.ui.define([
             const myRoute = this.getOwnerComponent().getRouter().getRoute("RouteMain");
             myRoute.attachPatternMatched(this.onMyRoutePatternMatched, this);
         },
+        updateClosingButtonState: function(oVersionData, oInterfaceListView) {
+            const oButton = this.byId("yourClosingButtonId"); // Replace with actual button ID
+            const iCurrentMonth = new Date().getMonth() + 1;
+            
+            // Extract relevant data
+            const oCurrentTagData = this._findDataByTag(oVersionData, this._TAGS.CURRENT);
+            const bHasPendingTag = this._hasDataByTag(oVersionData, this._TAGS.PENDING);
+            const bAllBatchDetailsUsed = this._areAllBatchDetailsUsed(oInterfaceListView);
+            
+            let sButtonText = "";
+            let bButtonEnabled = false;
+            let fnOnPress = null;
+            
+            // Condition 2: Highest priority - If 'P' tag exists, disable and show in progress
+            if (bHasPendingTag) {
+                sButtonText = this._BUTTON_TEXTS.CLOSING_IN_PROGRESS;
+                bButtonEnabled = false;
+            } 
+            // Condition 3: Check if all batch details are used
+            else if (bAllBatchDetailsUsed) {
+                // Assuming the month for confirm is from interface_list_view or current; adjust as needed
+                const iMonthForConfirm = oInterfaceListView.month || iCurrentMonth; // Fallback to current if not available
+                sButtonText = this._BUTTON_TEXTS.CLOSING_CONFIRM(iMonthForConfirm);
+                bButtonEnabled = true;
+                fnOnPress = this._executeClosingConfirm.bind(this);
+            } 
+            // Condition 1: Based on 'C' tag month comparison
+            else if (oCurrentTagData) {
+                const iTagMonth = parseInt(oCurrentTagData.month, 10);
+                
+                if (iCurrentMonth > iTagMonth) {
+                    sButtonText = this._BUTTON_TEXTS.CLOSING_PERFORM(iCurrentMonth);
+                    bButtonEnabled = true;
+                    fnOnPress = this._executeClosingPerform.bind(this); // Or same as confirm if logic is similar
+                } else if (iCurrentMonth === iTagMonth) {
+                    sButtonText = this._BUTTON_TEXTS.CLOSING_COMPLETED(iCurrentMonth);
+                    bButtonEnabled = false;
+                }
+            }
+            // Default fallback if no conditions match
+            else {
+                sButtonText = "마감 상태 확인 불가";
+                bButtonEnabled = false;
+            }
+            
+            // Apply to button
+            oButton.setText(sButtonText);
+            oButton.setEnabled(bButtonEnabled);
+            if (fnOnPress) {
+                oButton.attachPress(fnOnPress);
+            } else {
+                oButton.detachPress();
+            }
+        },
+        
+        /**
+         * Helper to find data by tag.
+         * @param {Array|Object} oData - Version data (assuming array of entities)
+         * @param {string} sTag - Tag to filter by
+         * @returns {Object|null} Found data or null
+         */
+        _findDataByTag: function(oData, sTag) {
+            if (Array.isArray(oData)) {
+                return oData.find(item => item.tag === sTag) || null;
+            }
+            return oData.tag === sTag ? oData : null;
+        },
+        
+        /**
+         * Helper to check if data with tag exists.
+         * @param {Array|Object} oData - Version data
+         * @param {string} sTag - Tag to check
+         * @returns {boolean}
+         */
+        _hasDataByTag: function(oData, sTag) {
+            if (Array.isArray(oData)) {
+                return oData.some(item => item.tag === sTag);
+            }
+            return oData.tag === sTag;
+        },
 
         /**
          * 배치 관리 페이지로 라우팅했을 때
