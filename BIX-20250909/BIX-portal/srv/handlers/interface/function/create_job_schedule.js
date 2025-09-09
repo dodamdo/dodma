@@ -1,0 +1,57 @@
+const { executeHttpRequest } = require('@sap-cloud-sdk/http-client');
+const get_job_access_token = require('./get_job_access_token');
+
+module.exports = async function (schedule) {
+
+    let result;
+    try {
+        // const { schedule } = req.data;
+        if (!schedule) throw new Error("입력값 없음");
+        if (!schedule.active) schedule.active = false
+
+        const jobId = schedule.jobId;
+        // const scheduleId = schedule.scheduleId;
+
+        if (!jobId || jobId === '') throw new Error("필수값 누락");
+        // if (!jobId || !scheduleId || jobId === '' || !scheduleId === '') throw new Error("필수값 누락");
+
+        const jobInfo = await get_job_access_token();
+        const accessToken = jobInfo.token;
+        const jobService = jobInfo.service;
+
+        await executeHttpRequest(
+            { url: `${jobService.jobscheduler?.url}` },
+            {
+                method: 'post',
+                url: `/scheduler/jobs/${jobId}/schedules`,
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Cache-Control': 'no-cache'
+                },
+                data: schedule
+            },
+            {
+                fetchCsrfToken: true
+            }
+        ).then(res => {
+            result = {
+                status: res.status,
+                message: res.statusText,
+            };
+        }).catch(err => {
+            console.log(err);
+            let oResponse = err.response.data;
+            // result = err.toString();
+            result = {
+                status: oResponse.code,
+                message: oResponse.message
+            }
+        });
+
+    } catch (e) {
+        console.log(e);
+        result = e.toString();
+    }
+
+    return result;
+};

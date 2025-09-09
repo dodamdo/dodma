@@ -1,0 +1,99 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    controllerName="bix.main.controller.SideMenu"
+    xmlns:mvc="sap.ui.core.mvc"
+>
+    <Popover
+        id="myPopover"
+        class="custom-side-popover"
+        showHeader="false"
+        contentWidth="280px"
+        contentHeight="100%"
+        placement="Bottom"
+        ariaLabelledBy="master-title"
+        showArrow="false"
+        offsetX="-100"
+    >
+        <!-- <customHeader>
+            <Toolbar>
+                <SearchField
+                    search="onSearchMenu"
+                    placeholder="메뉴명"
+                />
+                <ToolbarSpacer />
+                <Button
+                    icon="sap-icon://close-command-field"
+                    press="onCloseSideMenu"
+                />
+            </Toolbar>
+        </customHeader> -->
+        <FlexBox>
+            <Tree
+                id="menuTree2"
+                items="{path: 'main_menuModel>/',
+                filters: [
+                {path: 'use_yn', operator: 'EQ', value1: true},
+                {path: 'detail_path', operator: 'EQ', value1: null}
+                ] }"
+                showSeparators="None"
+                updateFinished="onUpdateTree"                
+                itemPress="onPressSideMenu"                
+                class="sideMenu-customize"
+                width="260px"
+            >
+                <CustomTreeItem
+                    type="Active"
+                    class="sapUiTinyMargin "
+                >
+                    <FlexBox
+                        width="100%"
+                        height="40px"
+                        alignItems="Center"
+                        justifyContent="Start"
+                        renderType="Bare"
+                    >
+                        <core:Icon
+                            size="20px"
+                            src="{main_menuModel>iconSrc}"
+                            class="sapUiSmallMarginEnd"
+                        />
+                        <ObjectIdentifier
+                            titlePress="onNavToApp"
+                            titleActive="{= ${main_menuModel>isApp} === 'main' || ${main_menuModel>isApp} === 'sub'}"
+                            title="{main_menuModel>name}"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    id="ID"
+                                    value="{main_menuModel>ID}"
+                                />
+                            </customData>
+                        </ObjectIdentifier>
+                        
+                        <!-- <core:Icon
+                            size="0.7rem"
+                            press="onOpenBrowserApp"
+                            src="sap-icon://action"
+                            visible="{= ${main_menuModel>isApp} !== 'none' ? true : false}"
+                            class="sapUiSmallMarginBegin"
+                        /> -->                        
+                        <core:Icon
+                            size="14px" 
+                            src="sap-icon://navigation-right-arrow"
+                            visible="{= ${main_menuModel>isApp} === 'none' ? true : false}"                            
+                            class="icon-right"
+                        />                            
+                        <!-- <core:Icon
+                            size="0.7rem"
+                            press=""
+                            src="sap-icon://navigation-right-arrow"
+                            visible="{= ${main_menuModel>isApp} === 'none' ? true : false}"
+                        /> -->
+                    </FlexBox>
+                </CustomTreeItem>
+            </Tree>
+        </FlexBox>
+    </Popover>
+</core:FragmentDefinition>

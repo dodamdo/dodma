@@ -1,0 +1,60 @@
+<mvc:View controllerName="bix.master.project.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:rowmodes="sap.ui.table.rowmodes"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:layout="sap.ui.layout"
+    xmlns:mdc="sap.ui.mdc" busyIndicatorDelay="0" displayBlock="true" width="100%" height="100%">
+    <Page class="sapUiContentPadding" showFooter="true" showHeader="false" enableScrolling="false">
+        <content>
+            <form:SimpleForm editable="true" class="custom-search-container">
+                <form:content>
+                    <HBox gap="50px">
+                        <Title text="{= ${visibleModel>/table}} 관리" class="custom-mg-title">
+                        </Title>
+                        <HeaderContainer id="toggleContainer" showDividers="false" width="100%" class="depth-container sapUiSmallMarginBottom">
+                            <ToggleButton press="onTogglePress" class="custom-depth-btn custom-mg" text="Project"/>
+                            <ToggleButton press="onTogglePress" class="custom-depth-btn custom-mg" text="Account"/>
+                            <!-- <ToggleButton press="onTogglePress" class="custom-depth-btn custom-mg" text="Unknown" /> -->
+                        </HeaderContainer>
+                        <layoutData>
+                            <layout:GridData span="XL12 L12 M12 S12" />
+                        </layoutData>
+                    </HBox>
+                    <HBox class="custom-search-field-box" alignItems="Center" visible="{= !!${visibleModel>/labels/label1}}">
+                        <Label text="{= ${visibleModel>/labels/label1}}" labelFor="orgInput" />
+                        <Input id="orgInput" value="{searchModel>/label1}" name="{searchModel>/label1}" showClearIcon="true" showValueHelp="false" valueStateText="입력한 조직이 존재하지 않습니다." >
+                            <!-- <suggestionItems>
+                                <core:Item key="{id}" text="{name}" />
+                            </suggestionItems> -->
+                        </Input>
+                        <layoutData>
+                            <layout:GridData span="XL3 L3 M3 S12" />
+                        </layoutData>
+                    </HBox>
+                    <HBox class="custom-search-field-box" alignItems="Center" visible="{= !!${visibleModel>/labels/label2}}">
+                        <Label text="{= ${visibleModel>/labels/label2}}" labelFor="projectNo" />
+                        <Input id="projectNo" width="100%" value="{searchModel>/label2}" />
+                        <layoutData>
+                            <layout:GridData span="XL3 L3 M3 S12" />
+                        </layoutData>
+                    </HBox>
+                    <HBox width="100%" justifyContent="End" class="custom-search-btn-container">
+                        <Button text="초기화" press=".onSearch($event, 'refresh')" class="custom-mg-small-btn" icon="sap-icon://refresh" />
+                        <Button text="검색" type="Accept" id="searchButton" press=".onSearch($event, 'search')" class="custom-mg-small-btn" icon="sap-icon://search" />
+                        <layoutData>
+                            <layout:GridData span="XL6 L6 M6 S12" />
+                        </layoutData>
+                    </HBox>
+                </form:content>
+            </form:SimpleForm>
+            <Panel id="selectPanel" busyIndicatorDelay="0" width="100%" height="calc(100% - 11rem)" class="sapUiSmallMarginTop">
+                <mvc:XMLView id="Project" viewName="bix.master.project.view.Project" async="true" width="100%" height="100%" visible="{= ${visibleModel>/table} === 'Project'}"/>
+                <mvc:XMLView id="Account" viewName="bix.master.project.view.Account" async="true" width="100%" height="100%" visible="{= ${visibleModel>/table} === 'Account'}"/>
+                <!-- <mvc:XMLView viewName="bix.master.project.view.Unknown" async="true" width="100%" height="100%" visible="{= ${visibleModel>/table} === 'Unknown'}"/> -->
+            </Panel>
+        </content>
+    </Page>
+</mvc:View>
