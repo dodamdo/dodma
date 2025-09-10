@@ -1,0 +1,1 @@
+{"version":3,"file":"App.controller.js","names":["sap","ui","define","BaseController","Messaging","extend","onInit","registerObject","this","getView"],"sources":["App-dbg.controller.js"],"mappings":"AAAAA,IAAIC,GAAGC,OAAO,CACZ,6BACA,yBACC,CAACC,EAAgBC,KAClB,aAEA,OAAOD,EAAeE,OAAO,kCAAmC,CAC9DC,OAAQ,WAENF,EAAUG,eAAeC,KAAKC,UAAW,KAC3C","ignoreList":[]}

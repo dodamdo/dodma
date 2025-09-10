@@ -1,0 +1,2 @@
+sap.ui.define(["sap/ui/core/UIComponent","bix/master/batch/model/models"],(e,t)=>{"use strict";return e.extend("bix.master.batch.Component",{metadata:{manifest:"json",interfaces:["sap.ui.core.IAsyncContentCreation"]},init:async function(){e.prototype.init.apply(this,arguments);this.setModel(t.createDeviceModel(),"device");let i=this.getModel();i.setSizeLimit(2e3);this.getRouter().initialize()}})});
+//# sourceMappingURL=Component.js.map

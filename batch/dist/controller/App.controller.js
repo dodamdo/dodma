@@ -1,0 +1,2 @@
+sap.ui.define(["sap/ui/core/mvc/Controller","sap/ui/core/Messaging"],(e,t)=>{"use strict";return e.extend("bix.master.batch.controller.App",{onInit:function(){t.registerObject(this.getView(),true)}})});
+//# sourceMappingURL=App.controller.js.map

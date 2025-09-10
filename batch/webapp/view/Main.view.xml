@@ -1,0 +1,186 @@
+<mvc:View controllerName="bix.master.batch.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:rowmodes="sap.ui.table.rowmodes"
+    xmlns:core="sap.ui.core"
+    xmlns:dnd="sap.ui.core.dnd"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:mdc="sap.ui.mdc"
+    xmlns:layout="sap.ui.layout" busyIndicatorDelay="0" displayBlock="true" height="100%" width="100%">
+    <Page class="sapUiContentPadding" showFooter="true" showHeader="false">
+        <content>
+            <form:SimpleForm editable="true" class="custom-search-container">
+                <form:content>
+                    <HBox gap="50px">
+                        <Title text="Batch 관리" class="custom-mg-title" />
+                        <layoutData>
+                            <layout:GridData span="XL12 L12 M12 S12" />
+                        </layoutData>
+                    </HBox>
+
+                    <HBox class="custom-search-field-box" alignItems="Center">
+                        <Label text="마감연월" labelFor="dateRange" wrapping="false" tooltip="기간">
+                        </Label>
+                        <layoutData>
+                            <layout:GridData span="XL1 L2 M2 S12" />
+                        </layoutData>
+                    </HBox>
+
+                    <HBox >
+                        <RadioButtonGroup id="batchRadioButton" select="onSelectRadioButton" columns="2" />
+                        <layoutData>
+                            <layout:GridData span="XL9 L8 M8 S12" />
+                        </layoutData>
+                    </HBox>
+
+                    <HBox width="100%" justifyContent="End" class="custom-search-btn-container">
+                        <Button id="ExecuteButton" type="Accept" class="custom-mg-small-btn" press=".onExecuteClosing" visible="false" icon="sap-icon://media-play"/>
+                        <layoutData>
+                            <layout:GridData span="XL2 L2 M2 S12" />
+                        </layoutData>
+                    </HBox>
+                </form:content>
+            </form:SimpleForm>
+
+            <Panel width="100%" height="calc(100% - 11rem)" class="sapUiSmallMarginTop">
+                <table:TreeTable rows="{ path:'tableModel>/', parameters : {numberOfExpandedLevels: 0}
+                           }"  rowSelectionChange="onEdit" id="batchTable"  class="custom-table-selector-single custom-mg-uiTable custom-table-rounding-border" selectionMode="Single" enableSelectAll="false" busyIndicatorDelay="0">
+                    <table:extension>
+                        <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+                            <ToolbarSpacer />
+                            <!-- <Button text="추가" icon="sap-icon://add" class="custom-mg-small-btn" press="onTableChange($event,'Add')" visible="{= !${uiModel>/tableVisibleButton}}" />
+                            <Button text="최상위로 이동" icon="sap-icon://collapse-group" class="custom-mg-small-btn" press="onTableChange($event,'Move')" visible="{= !${uiModel>/tableVisibleButton}}" enabled="{uiModel>/tableMoveButton}" /> -->
+                            <!-- <Button text="제거" icon="sap-icon://less" class="custom-mg-small-btn" press="onTableChange($event,'Delete')" visible="{= !${uiModel>/tableVisibleButton}}" enabled="{uiModel>/tableEnabledButton}" /> -->
+                            <Button text="수정" icon="sap-icon://edit" type="Accept" class="custom-mg-small-btn" press=".onOpenEditDialog" enabled="{uiModel>/tableEnabledButton}"/>
+                            <Button text="생성" icon="sap-icon://save" type="Accept" class="custom-mg-small-btn" press=".onOpenBatchDialog()" />
+                            <Button text="제거" icon="sap-icon://less" type="Accept" class="custom-mg-small-btn" press=".onDelete" enabled="{uiModel>/tableEnabledButton}"/>
+                            <!-- <Button text="저장" icon="sap-icon://save" type="Accept" class="custom-mg-small-btn" press=".onSave" enabled="{= ${uiModel>/tableSaveButton}}" visible="{= !${uiModel>/tableVisibleButton}}" /> -->
+                            <!-- <Button text="취소" icon="sap-icon://cancel" class="custom-mg-small-btn" press=".onCancel" visible="{= !${uiModel>/tableVisibleButton}}" /> -->
+                        </OverflowToolbar>
+                    </table:extension>
+                    <table:rowMode>
+                        <rowmodes:Auto />
+                    </table:rowMode>
+
+                    <table:dragDropConfig>
+                        <dnd:DragDropInfo enabled="{uiModel>/tableVisibleButton}" sourceAggregation="rows" targetAggregation="rows" dropPosition="Between" drop=".onDrop" />
+                    </table:dragDropConfig>
+                    <table:columns>
+                        <table:Column width="18rem" hAlign="Center" autoResizable="true">
+                            <Label text="배치명" wrapping="true" />
+                            <table:template>
+                                <VBox width="100%" renderType="Bare">
+                                    <mdc:Field width="100%" editMode="{= !${uiModel>/tableVisibleButton} &amp;&amp; ${tableModel>batch_detail}  ? 'Editable' : 'Display'}">
+                                        <mdc:contentEdit>
+                                            <Input width="100%" value="{= ${tableModel>batch_detail} ? ${tableModel>job_info} : ${tableModel>batch_title}}" maxLength="20"/>
+                                        </mdc:contentEdit>
+                                        <mdc:contentDisplay>
+                                            <Text text="{= ${tableModel>batch_detail} ? ${tableModel>job_info} : ${tableModel>batch_title}}" wrapping="false" width="100%" textAlign="Begin"/>
+                                        </mdc:contentDisplay>
+                                    </mdc:Field>
+                                </VBox>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="20rem" hAlign="Center" autoResizable="true">
+                            <Label text="상세정보" wrapping="true" />
+                            <table:template>
+                                <VBox width="100%" renderType="Bare">
+                                    <mdc:Field width="100%" editMode="{= !${uiModel>/tableVisibleButton} &amp;&amp; ${tableModel>batch_detail}  ? 'Editable' : 'Display'}">
+                                        <mdc:contentEdit>
+                                            <Input width="100%" value="{= ${tableModel>batch_detail} ? ${tableModel>description} : ${tableModel>batch_desc}}" maxLength="20"/>
+                                        </mdc:contentEdit>
+                                        <mdc:contentDisplay>
+                                            <Text text="{= ${tableModel>batch_detail} ? ${tableModel>description} : ${tableModel>batch_desc}}" wrapping="false" width="100%" textAlign="Begin"/>
+                                        </mdc:contentDisplay>
+                                    </mdc:Field>
+                                </VBox>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" hAlign="Center" autoResizable="true">
+                            <Label text="실행 단위" wrapping="true" />
+                            <table:template>
+                                <mdc:Field width="100%" editMode="{= !${uiModel>/tableVisibleButton} &amp;&amp; ${tableModel>batch_detail}  ? 'Editable' : 'Display'}">
+                                    <mdc:contentEdit>
+                                        <Select width="100%" items="{path:'/GetCodeItemView(category=\'batch_execute_type\')/Set', templateShareable: false}">
+                                            <core:Item key="{value}" text="{name}" />
+                                        </Select>
+                                    </mdc:contentEdit>
+                                    <mdc:contentDisplay>
+                                        <Text text="{= ${tableModel>period} === 'monthly' ? '월간' : ${tableModel>period} === 'pipeline' ? '주간' : ${tableModel>period}}" wrapping="false" width="100%" textAlign="Center"/>
+                                    </mdc:contentDisplay>
+                                </mdc:Field>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="10rem" hAlign="Center" autoResizable="true">
+                            <Label text="선행 조건" wrapping="true" />
+                            <table:template>
+                                <mdc:Field width="100%" editMode="{= !${uiModel>/tableVisibleButton} &amp;&amp; ${tableModel>batch_detail}  ? 'Editable' : 'Display'}">
+                                    <mdc:contentEdit>
+                                        <Select width="100%" items="{path:'/GetCodeItemView(category=\'batch_pre_type\')/Set', templateShareable: false}">
+                                            <core:Item key="{value}" text="{name}" />
+                                        </Select>
+                                    </mdc:contentEdit>
+                                    <mdc:contentDisplay>
+                                        <Text text="{= ${tableModel>period} === 'monthly' ? '월간' : ${tableModel>period} === 'pipeline' ? '주간' : ${tableModel>period}}" wrapping="false" width="100%" textAlign="Center"/>
+                                    </mdc:contentDisplay>
+                                </mdc:Field>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="10rem" hAlign="Center" autoResizable="true">
+                            <Label text="실행 조건" wrapping="true" />
+                            <table:template>
+                                <Text text="{= ${tableModel>due_date} === 0 ? '마감일 즉시': ${tableModel>due_date} === null || ${tableModel>due_date} === undefined ? '' : '마감일 +' + ${tableModel>due_date} + '일'}" wrapping="false" />
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="15.35rem" hAlign="Center" autoResizable="true">
+                            <Label text="실행(예정) 시간" wrapping="true" />
+                            <table:template>
+                                <Text text="{path :'tableModel>createdAt', formatter : '.formatDateTime'}" />
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="5rem" hAlign="Center" autoResizable="true">
+                            <Label text="상태" wrapping="true" />
+                            <table:template>
+                                <VBox alignItems="Center">
+                                    <Text text="{= ${tableModel>success_yn} === null ? '예정' : ${tableModel>success_yn} === true ? '성공' : '실패'}" />
+                                    <!-- <Button text="실패" visible="{= ${tableModel>success_yn} === null || ${tableModel>success_yn} === true ? false : true }" press="onOpenPopoverLog" type="Accept" class="custom-mg-small-btn"/> -->
+                                </VBox>
+                            </table:template>
+                        </table:Column>
+                        <table:Column hAlign="Center" autoResizable="true" width="9rem">
+                            <Label text="실행 로그 이력" />
+                            <table:template>
+                                <VBox alignItems="Center">
+                                    <Button text="로그 조회" press="onOpenPopoverLog" type="Accept" class="custom-mg-small-btn"/>
+                                </VBox>
+                            </table:template>
+                        </table:Column>
+                        <table:Column hAlign="Center" autoResizable="true" width="7.5rem">
+                            <Label text="사용 여부" />
+                            <table:template>
+                                <Switch state="{tableModel>use_yn}" class="custom-switch" enabled="false"/>
+                            </table:template>
+                        </table:Column>
+                        <table:Column hAlign="Center" autoResizable="true" width="9rem">
+                            <Label text="즉시 실행" />
+                            <table:template>
+                                <VBox alignItems="Center">
+                                    <Button text="즉시 실행" type="Accept" press=".onExecuteDirect" class="custom-mg-small-btn"/>
+                                </VBox>
+                            </table:template>
+                        </table:Column>
+                    </table:columns>
+                    <!-- <table:rowActionTemplate>
+                        <table:RowAction>
+                            <table:RowActionItem type="Custom" icon="sap-icon://media-play" press=".onOpenPopoverExecute" tooltip="실행" />
+                        </table:RowAction>
+                    </table:rowActionTemplate> -->
+                </table:TreeTable>
+            </Panel>
+        </content>
+    </Page>
+</mvc:View>
