@@ -1,0 +1,49 @@
+_setScheduleUI: function(oData) {
+  const sPattern = oData.pattern; // 서버에서 가져온 패턴
+  const oView = this.getView();
+
+  const oSelect = oView.byId("scheduleSelect");
+  const oDateTimePicker = oView.byId("dateTimePicker");
+  const oTimePicker = oView.byId("timePicker");
+
+  // 초기화
+  oSelect.setSelectedKey("");
+  oDateTimePicker.setValue("");
+  oTimePicker.setValue("");
+
+  // 1. cron
+  if (sPattern.startsWith("cron")) {
+    oSelect.setSelectedKey("cron");
+    return;
+  }
+
+  // 2. 즉시
+  if (sPattern === "즉시") {
+    oSelect.setSelectedKey("now");
+    return;
+  }
+
+  // 3. 특정 날짜 + 시간
+  if (sPattern.match(/^\d{4}-\d{2}-\d{2}/)) {
+    oSelect.setSelectedKey("time");
+    oDateTimePicker.setValue(sPattern); // "2025-12-25 18:30:00"
+    return;
+  }
+
+  // 4. 매월, 매주
+  const aParts = sPattern.split(" "); // ["매월", "말일", "18:30:00"]
+  const sType = aParts[0]; // 매월 / 매주
+  const sDay = aParts[1]; // 말일 / 금요일
+  const sTime = aParts[2]; // HH:mm:ss
+
+  if (sType === "매월") {
+    oSelect.setSelectedKey("monthly");
+    // 말일을 어디다 보여줄지 → TextField나 SelectBox에 setValue(sDay)
+    this.getView().byId("monthlyDay").setValue(sDay);
+    oTimePicker.setValue(sTime);
+  } else if (sType === "매주") {
+    oSelect.setSelectedKey("weekly");
+    this.getView().byId("weeklyDay").setSelectedKey(sDay); // 요일 Select
+    oTimePicker.setValue(sTime);
+  }
+}
